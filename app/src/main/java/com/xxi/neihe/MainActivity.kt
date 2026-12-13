@@ -150,7 +150,7 @@ class MainActivity : Activity() {
                 setColor(Color.rgb(0, 105, 190))
                 cornerRadius = dp(12).toFloat()
             }
-
+            }
     button.setOnClickListener {
     val paths = listOf(
         "/system/bin/su",
