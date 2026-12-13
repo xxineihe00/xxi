@@ -151,15 +151,33 @@ class MainActivity : Activity() {
                 cornerRadius = dp(12).toFloat()
             }
 
-            setOnClickListener {
-                status.text = "● 本地演示运行正常"
-                Toast.makeText(
-                    this@MainActivity,
-                    "xxi 内核离线演示正常",
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
-        }
+    button.setOnClickListener {
+    val paths = listOf(
+        "/system/bin/su",
+        "/system/xbin/su",
+        "/sbin/su",
+        "/system/app/Superuser.apk",
+        "/data/adb/magisk"
+    )
+
+    val found = paths.any {
+        java.io.File(it).exists()
+    }
+
+    val testKeys = android.os.Build.TAGS?.contains("test-keys") == true
+
+    status.text = if (found || testKeys) {
+        "⚠ 检测到疑似 Root 环境"
+    } else {
+        "✓ 未发现常见 Root 标志"
+    }
+
+    Toast.makeText(
+        this@MainActivity,
+        status.text,
+        Toast.LENGTH_LONG
+    ).show()
+ }
 
         root.addView(button)
 
