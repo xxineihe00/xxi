@@ -1,36 +1,36 @@
-package com.xxi.neihe
+包com.xxi.neihe导入java.util.concurrent.TimeUnit
 
-import java.util.concurrent.TimeUnit
+setStroke(dp(1)，Color.rgb(0，110，180))
 
-import android.app.Activity
-import android.os.Bundle
-import android.graphics.*
-import android.graphics.drawable.GradientDrawable
-import android.animation.ValueAnimator
-import android.view.View
-import android.view.Gravity
-import android.view.animation.DecelerateInterpolator
-import android.widget.LinearLayout
-import android.widget.ScrollView
-import android.widget.TextView
-import android.widget.Toast
-import kotlin.random.Random
+导入android.app.Activity
+导入android.os.Bundle
+导入android.graphics.*
+导入android.图形学.可绘制.梯度可绘制
+导入android.animation.ValueAnimator
+导入android.view.View
+导入android.view.重力
+导入android.view.animation.DecelerateInterpolator
+导入android.widget.LinearLayout
+导入android.widget.ScrollView
+导入android.widget.TextView
+导入android.widget.Toast
+导入kotlin.random.Random
 
-class MainActivity : Activity() {
+班级 MainActivity：活动(){
 
-    private val bg = Color.rgb(5, 12, 28)
-    private val blue = Color.rgb(0, 180, 255)
-    private val white = Color.WHITE
-    private lateinit var status: TextView
+    私人的 Val BG=Color.rgb(5, 12, 28)
+    私人的 Val 蓝色的=Color.rgb(0, 180, 255)
+    私人的 Val 白色的=颜色.白色
+    私人的 lateinit var 状态：TextView
 
-    private fun dp(value: Int): Int =
-        (value * resources.displayMetrics.density).toInt()
+    私人的 乐趣 DP(值：Int)：Int=
+(value*resources.displayMetrics.density).toInt()
 
-    private fun cardBackground(): GradientDrawable {
-        return GradientDrawable().apply {
-            setColor(Color.rgb(13, 29, 53))
-            cornerRadius = dp(16).toFloat()
-            setStroke(dp(1), Color.rgb(0, 110, 180))
+    私人的 乐趣 cardBackground()：GradientDrawable{
+        返回GradientDrawable()。应用{
+setColor(Color.rgb(13, 29, 53))
+cornerRadius=dp(16).toFloat()
+setStroke(dp(1)，Color.rgb(0, 110, 180))
         }
     }
 
@@ -69,7 +69,42 @@ class MainActivity : Activity() {
         params.bottomMargin = dp(14)
         parent.addView(box, params)
     }
+// ==============================
+// XXI ROOT STATUS CHECK
+// ==============================
 
+private fun checkRootPermission(
+    callback: (Boolean) -> Unit
+) {
+    Thread {
+        var granted = false
+
+        try {
+            val process = Runtime.getRuntime().exec(
+                arrayOf("su", "-c", "id")
+            )
+
+            val output = process.inputStream
+                .bufferedReader()
+                .use { it.readText() }
+
+            val exitCode = process.waitFor()
+
+            granted = exitCode == 0 &&
+                    output.contains("uid=0")
+
+            process.destroy()
+
+        } catch (e: Exception) {
+            granted = false
+        }
+
+        runOnUiThread {
+            callback(granted)
+        }
+    }.start()
+}
+    
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -233,9 +268,24 @@ override fun onAnimationEnd(
         this@SplashView.animate()
             .alpha(0f)
             .setDuration(180)
-            .withEndAction {
-                showMainScreen()
-            }
+.withEndAction {
+    checkRootPermission { granted ->
+
+        if (granted) {
+
+            // 已获得 Root 权限
+            showMainScreen()
+
+        } else {
+
+            // 未获得 Root 权限
+            showRootPage()
+
+        }
+
+    }
+
+             }
             .start()
     }, 500)
 }
