@@ -362,6 +362,9 @@ class MainActivity : Activity() {
 
             val bounds = RectF()
             textPath.computeBounds(bounds, true)
+            val offsetX = width / 2f - bounds.centerX()
+            textPath.offset(offsetX, 0f)
+            bounds.offset(offsetX, 0f)
             val clipRegion = Region(
                 bounds.left.toInt(),
                 bounds.top.toInt(),
