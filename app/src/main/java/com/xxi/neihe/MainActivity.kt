@@ -362,7 +362,15 @@ class MainActivity : Activity() {
 
             val bounds = RectF()
             textPath.computeBounds(bounds, true)
+            val clipRegion = Region(
+                bounds.left.toInt(),
+                bounds.top.toInt(),
+                bounds.right.toInt(),
+                bounds.bottom.toInt()
+            )
 
+            val textRegion = Region()
+            textRegion.setPath(textPath, clipRegion)
             val textRandom = Random(88)
             val easedText = textProgress * textProgress *
                 (3f - 2f * textProgress)
@@ -375,7 +383,7 @@ class MainActivity : Activity() {
                 val targetY = bounds.top +
                     textRandom.nextFloat() * bounds.height()
 
-                if (textPath.contains(targetX, targetY)) {
+                if (textRegion.contains(targetX.toInt(), targetY.toInt())) {
                     val startX = textRandom.nextFloat() * width
                     val startY = textRandom.nextFloat() * height
 
