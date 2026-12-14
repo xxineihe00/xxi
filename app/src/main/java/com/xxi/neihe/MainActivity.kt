@@ -1,5 +1,7 @@
 package com.xxi.neihe
 
+import java.util.concurrent.TimeUnit
+
 import android.app.Activity
 import android.os.Bundle
 import android.graphics.*
@@ -66,6 +68,51 @@ class MainActivity : Activity() {
         val params = LinearLayout.LayoutParams(-1, -2)
         params.bottomMargin = dp(14)
         parent.addView(box, params)
+    }
+
+    // =================================
+    // XXI ROOT PERMISSION CHECK
+    // =================================
+
+    private fun checkRootPermission(
+        callback: (Boolean) -> Unit
+    ) {
+        Thread {
+
+            var granted = false
+
+            try {
+                val process = Runtime.getRuntime().exec(
+                    arrayOf("su", "-c", "id -u")
+                )
+
+                val finished = process.waitFor(
+                    5,
+                    TimeUnit.SECONDS
+                )
+
+                if (finished) {
+
+                    val output = process.inputStream
+                        .bufferedReader()
+                        .use { it.readText() }
+
+                    granted = process.exitValue() == 0 &&
+                            output.trim() == "0"
+
+                } else {
+                    process.destroyForcibly()
+                }
+
+            } catch (e: Exception) {
+                granted = false
+            }
+
+            runOnUiThread {
+                callback(granted)
+            }
+
+        }.start()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -232,7 +279,20 @@ override fun onAnimationEnd(
             .alpha(0f)
             .setDuration(180)
             .withEndAction {
-                showMainScreen()
+
+    checkRootPermission { granted ->
+
+        if (granted) {
+
+            showMainScreen()
+
+        } else {
+
+            showRootPage()
+
+        }
+
+    }
             }
             .start()
     }, 500)
@@ -423,7 +483,254 @@ override fun onAnimationEnd(
         }
     }   
         
+// =================================
+    // XXI ROOT PERMISSION UI
+    // =================================
 
+    private fun showRootPage() {
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(
+                dp(28), dp(30),
+                dp(28), dp(30)
+            )
+            setBackgroundColor(Color.rgb(3, 8, 18))
+        }
+
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+            setBackgroundColor(Color.rgb(3, 8, 18))
+        }
+
+        scroll.addView(
+            root,
+            ScrollView.LayoutParams(
+                -1,
+                -1
+            )
+        )
+
+        // 警告图标容器
+        val iconBox = LinearLayout(this).apply {
+            gravity = Gravity.CENTER
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.rgb(55, 19, 25))
+                setStroke(
+                    dp(1),
+                    Color.rgb(160, 55, 65)
+                )
+            }
+        }
+
+        val warning = text(
+            "!",
+            49f,
+            Color.rgb(255, 100, 105),
+            true
+        )
+
+        warning.gravity = Gravity.CENTER
+
+        warning.setShadowLayer(
+            dp(12).toFloat(),
+            0f,
+            0f,
+            Color.rgb(255, 55, 65)
+        )
+
+        iconBox.addView(
+            warning,
+            LinearLayout.LayoutParams(
+                dp(92),
+                dp(92)
+            )
+        )
+
+        root.addView(
+            iconBox,
+            LinearLayout.LayoutParams(
+                dp(92),
+                dp(92)
+            ).apply {
+                bottomMargin = dp(25)
+            }
+        )
+
+        // 主标题
+        val title = text(
+            "需要 Root 权限",
+            27f,
+            Color.WHITE,
+            true
+        )
+
+        title.gravity = Gravity.CENTER
+
+        root.addView(
+            title,
+            LinearLayout.LayoutParams(
+                -1,
+                -2
+            ).apply {
+                bottomMargin = dp(15)
+            }
+        )
+
+        // 权限说明
+        val description = text(
+            "本应用需要 Root 权限才能正常运行内核文件。\n" +
+            "请确认您的设备已 Root，并在授权管理器中允许本应用获取 Root 权限，然后重新检测。",
+            15f,
+            Color.rgb(175, 185, 200)
+        )
+
+        description.gravity = Gravity.CENTER
+        description.setLineSpacing(
+            dp(5).toFloat(),
+            1f
+        )
+
+        root.addView(
+            description,
+            LinearLayout.LayoutParams(
+                -1,
+                -2
+            ).apply {
+                bottomMargin = dp(32)
+            }
+        )
+
+        // 重新检测按钮
+        val retryButton = TextView(this).apply {
+
+            text = "重新检测"
+            textSize = 18f
+            gravity = Gravity.CENTER
+            setTextColor(Color.rgb(225, 240, 255))
+
+            setPadding(
+                dp(20), dp(17),
+                dp(20), dp(17)
+            )
+
+            background = GradientDrawable().apply {
+                setColor(Color.rgb(30, 48, 72))
+                cornerRadius = dp(17).toFloat()
+                setStroke(
+                    dp(1),
+                    Color.rgb(0, 150, 220)
+                )
+            }
+
+            setOnClickListener {
+
+                isEnabled = false
+                text = "正在检测..."
+
+                checkRootPermission { granted ->
+
+                    if (granted) {
+
+                        showMainScreen()
+
+                    } else {
+
+                        isEnabled = true
+                        text = "重新检测"
+
+                        Toast.makeText(
+                            this@MainActivity,
+                            "未检测到 Root 授权",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+            }
+        }
+
+        root.addView(
+            retryButton,
+            LinearLayout.LayoutParams(
+                dp(205),
+                -2
+            ).apply {
+                bottomMargin = dp(15)
+            }
+        )
+
+        // 退出应用按钮
+        val exitButton = TextView(this).apply {
+
+            text = "退出应用"
+            textSize = 18f
+            gravity = Gravity.CENTER
+            setTextColor(
+                Color.rgb(255, 105, 105)
+            )
+
+            setPadding(
+                dp(20), dp(17),
+                dp(20), dp(17)
+            )
+
+            background = GradientDrawable().apply {
+                setColor(Color.rgb(65, 24, 25))
+                cornerRadius = dp(17).toFloat()
+                setStroke(
+                    dp(1),
+                    Color.rgb(150, 55, 60)
+                )
+            }
+
+            setOnClickListener {
+                finish()
+            }
+        }
+
+        root.addView(
+            exitButton,
+            LinearLayout.LayoutParams(
+                dp(205),
+                -2
+            )
+        )
+
+        // 页面底部标识
+        val footer = text(
+            "XXI KERNEL  |  ROOT SECURITY",
+            10f,
+            Color.rgb(75, 110, 140)
+        )
+
+        footer.gravity = Gravity.CENTER
+
+        root.addView(
+            footer,
+            LinearLayout.LayoutParams(
+                -1,
+                -2
+            ).apply {
+                topMargin = dp(35)
+            }
+        )
+
+        // 显示页面
+        scroll.alpha = 0f
+
+        setContentView(scroll)
+
+        scroll.animate()
+            .alpha(1f)
+            .setDuration(350)
+            .setInterpolator(
+                DecelerateInterpolator()
+            )
+            .start()
+    }
+        
     // ==============================
     // ORIGINAL MAIN INTERFACE
     // ==============================
