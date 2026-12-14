@@ -224,14 +224,19 @@ class MainActivity : Activity() {
 
                 addListener(object :
                     android.animation.AnimatorListenerAdapter() {
-
-                    override fun onAnimationEnd(
-                        animation: android.animation.Animator
-                    ) {
-                        postDelayed({
-                            showMainScreen()
-                        }, 500)
-                    }
+override fun onAnimationEnd(
+    animation: android.animation.Animator
+) {
+    postDelayed({
+        this@SplashView.animate()
+            .alpha(0f)
+            .setDuration(180)
+            .withEndAction {
+                showMainScreen()
+            }
+            .start()
+    }, 500)
+}
                 })
 
                 start()
@@ -550,7 +555,14 @@ class MainActivity : Activity() {
 
         root.addView(footer)
 
-        setContentView(scroll)
+        scroll.alpha = 0f
+setContentView(scroll)
+
+scroll.animate()
+    .alpha(1f)
+    .setDuration(280)
+    .setInterpolator(DecelerateInterpolator())
+    .start()
     }
 
     override fun onDestroy() {
