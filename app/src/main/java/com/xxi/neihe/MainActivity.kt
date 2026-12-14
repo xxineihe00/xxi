@@ -118,6 +118,46 @@ class MainActivity : Activity() {
     // DEVICE INFORMATION
     // =================================
 
+    // ==============================
+    // FEATURE CARD
+    // ==============================
+
+    private fun addCard(
+        parent: LinearLayout,
+        title: String,
+        description: String
+    ) {
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = cardBackground()
+            setPadding(
+                dp(18), dp(16),
+                dp(18), dp(16)
+            )
+        }
+
+        box.addView(
+            text(title, 19f, blue, true)
+        )
+
+        val desc = text(
+            description,
+            14f,
+            white
+        )
+
+        desc.setPadding(0, dp(9), 0, 0)
+
+        box.addView(desc)
+
+        val params =
+            LinearLayout.LayoutParams(-1, -2)
+
+        params.bottomMargin = dp(14)
+
+        parent.addView(box, params)
+    }
+
     private fun addDeviceRow(
         parent: LinearLayout,
         icon: String,
