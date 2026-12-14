@@ -1,16 +1,18 @@
-
 package com.xxi.neihe
 
 import android.app.Activity
 import android.os.Bundle
-import android.graphics.Color
-import android.graphics.Typeface
+import android.graphics.*
 import android.graphics.drawable.GradientDrawable
+import android.animation.ValueAnimator
+import android.view.View
 import android.view.Gravity
+import android.view.animation.DecelerateInterpolator
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import kotlin.random.Random
 
 class MainActivity : Activity() {
 
@@ -56,23 +58,287 @@ class MainActivity : Activity() {
         }
 
         box.addView(text(title, 19f, blue, true))
+
         val desc = text(description, 14f, white)
         desc.setPadding(0, dp(9), 0, 0)
         box.addView(desc)
 
-        val params = LinearLayout.LayoutParams(
-            -1, -2
-        ).apply {
-            bottomMargin = dp(14)
-        }
+        val params = LinearLayout.LayoutParams(-1, -2)
+        params.bottomMargin = dp(14)
         parent.addView(box, params)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        window.statusBarColor = bg
-        window.navigationBarColor = bg
+        window.statusBarColor = Color.BLACK
+        window.navigationBarColor = Color.BLACK
+
+        showSplash()
+    }
+
+    // ==============================
+    // CINEMATIC STARTUP ANIMATION
+    // ==============================
+
+    private fun showSplash() {
+        val splash = SplashView()
+        setContentView(splash)
+    }
+
+    private inner class Particle(
+        val sx: Float,
+        val sy: Float,
+        val tx: Float,
+        val ty: Float,
+        val radius: Float
+    )
+
+    private inner class SplashView : View(this@MainActivity) {
+
+        private val random = Random(42)
+
+        private val bitmap =
+            BitmapFactory.decodeResource(
+                resources,
+                R.drawable.logo
+            )
+
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+        private val particles = mutableListOf<Particle>()
+
+        private var progress = 0f
+        private var started = false
+
+        private val logoPath = Path()
+
+        private val logoRect = RectF()
+
+        private val animator = ValueAnimator.ofFloat(0f, 1f)
+
+        private fun dpF(value: Float): Float =
+            value * resources.displayMetrics.density
+
+        init {
+            setBackgroundColor(Color.BLACK)
+        }
+
+        override fun onSizeChanged(
+            w: Int,
+            h: Int,
+            oldw: Int,
+            oldh: Int
+        ) {
+            super.onSizeChanged(w, h, oldw, oldh)
+
+            if (!started && w > 0 && h > 0) {
+                started = true
+                createParticles(w, h)
+                startAnimation()
+            }
+        }
+
+        private fun createParticles(w: Int, h: Int) {
+
+            particles.clear()
+
+            val size = minOf(w * 0.58f, dpF(220f))
+
+            val left = (w - size) / 2f
+            val top = (h - size) / 2f
+
+            logoRect.set(
+                left, top,
+                left + size, top + size
+            )
+
+            logoPath.reset()
+            logoPath.addRoundRect(
+                logoRect,
+                dpF(30f),
+                dpF(30f),
+                Path.Direction.CW
+            )
+
+            val brightPixels = mutableListOf<Pair<Int, Int>>()
+
+            val stepX = maxOf(1, bitmap.width / 100)
+            val stepY = maxOf(1, bitmap.height / 100)
+
+            for (y in 0 until bitmap.height step stepY) {
+                for (x in 0 until bitmap.width step stepX) {
+
+                    val color = bitmap.getPixel(x, y)
+
+                    val brightness = (
+                        Color.red(color) +
+                        Color.green(color) +
+                        Color.blue(color)
+                    ) / 3
+
+                    if (brightness > 45) {
+                        brightPixels.add(Pair(x, y))
+                    }
+                }
+            }
+
+            if (brightPixels.isEmpty()) return
+
+            repeat(220) {
+
+                val target = brightPixels[
+                    random.nextInt(brightPixels.size)
+                ]
+
+                val tx = left +
+                    target.first.toFloat() /
+                    bitmap.width * size
+
+                val ty = top +
+                    target.second.toFloat() /
+                    bitmap.height * size
+
+                particles.add(
+                    Particle(
+                        random.nextFloat() * w,
+                        random.nextFloat() * h,
+                        tx,
+                        ty,
+                        dpF(1f + random.nextFloat() * 1.5f)
+                    )
+                )
+            }
+        }
+
+        private fun startAnimation() {
+
+            animator.apply {
+                duration = 2600
+                interpolator = DecelerateInterpolator()
+
+                addUpdateListener {
+                    progress = it.animatedValue as Float
+                    invalidate()
+                }
+
+                addListener(object :
+                    android.animation.AnimatorListenerAdapter() {
+
+                    override fun onAnimationEnd(
+                        animation: android.animation.Animator
+                    ) {
+                        postDelayed({
+                            showMainScreen()
+                        }, 500)
+                    }
+                })
+
+                start()
+            }
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+
+            canvas.drawColor(Color.BLACK)
+
+            val p = progress
+            val eased = p * p * (3f - 2f * p)
+
+            // Particle convergence
+            particles.forEachIndexed { index, particle ->
+
+                val x = particle.sx +
+                    (particle.tx - particle.sx) * eased
+
+                val y = particle.sy +
+                    (particle.ty - particle.sy) * eased
+
+                val alpha = (
+                    255f * (1f - p * 0.85f)
+                ).toInt().coerceIn(0, 255)
+
+                paint.color = if (index % 3 == 0) {
+                    Color.argb(alpha, 0, 180, 255)
+                } else {
+                    Color.argb(alpha, 220, 240, 255)
+                }
+
+                paint.setShadowLayer(
+                    dpF(5f),
+                    0f,
+                    0f,
+                    Color.CYAN
+                )
+
+                canvas.drawCircle(
+                    x, y,
+                    particle.radius,
+                    paint
+                )
+            }
+
+            paint.clearShadowLayer()
+
+            // Logo fade and scale
+            val logoAlpha = (
+                ((p - 0.48f) / 0.52f) * 255f
+            ).toInt().coerceIn(0, 255)
+
+            val scale = 0.82f + 0.18f * eased
+
+            val centerX = width / 2f
+            val centerY = height / 2f
+
+            val half = logoRect.width() * scale / 2f
+
+            val dst = RectF(
+                centerX - half,
+                centerY - half,
+                centerX + half,
+                centerY + half
+            )
+
+            val save = canvas.save()
+
+            val path = Path()
+            path.addRoundRect(
+                dst,
+                dpF(30f),
+                dpF(30f),
+                Path.Direction.CW
+            )
+
+            canvas.clipPath(path)
+
+            paint.alpha = logoAlpha
+            paint.setShadowLayer(
+                dpF(22f),
+                0f,
+                0f,
+                Color.rgb(0, 130, 255)
+            )
+
+            canvas.drawBitmap(
+                bitmap,
+                null,
+                dst,
+                paint
+            )
+
+            paint.alpha = 255
+            paint.clearShadowLayer()
+
+            canvas.restoreToCount(save)
+        }
+    }
+
+    // ==============================
+    // ORIGINAL MAIN INTERFACE
+    // ==============================
+
+    private fun showMainScreen() {
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -83,14 +349,16 @@ class MainActivity : Activity() {
         val scroll = ScrollView(this)
         scroll.addView(root)
 
-        val header = text("XXI KERNEL", 29f, blue, true)
-        root.addView(header)
+        root.addView(
+            text("XXI KERNEL", 29f, blue, true)
+        )
 
         val subtitle = text(
-            "ANDROID OFFLINE DEMO  /  V1.0",
+            "ANDROID OFFLINE DEMO / V1.0",
             12f,
             Color.LTGRAY
         )
+
         subtitle.setPadding(0, dp(7), 0, dp(22))
         root.addView(subtitle)
 
@@ -100,21 +368,37 @@ class MainActivity : Activity() {
             setPadding(dp(18), dp(20), dp(18), dp(20))
         }
 
-        panel.addView(text("SYSTEM STATUS", 13f, blue, true))
+        panel.addView(
+            text("SYSTEM STATUS", 13f, blue, true)
+        )
 
-        status = text("● 离线演示模式已启动", 19f, white, true)
+        status = text(
+            "● 离线演示模式已启动",
+            19f,
+            white,
+            true
+        )
+
         status.setPadding(0, dp(14), 0, dp(8))
         panel.addView(status)
 
         panel.addView(
-            text("当前为本地界面演示，不连接游戏。", 13f, Color.LTGRAY)
+            text(
+                "当前为本地界面演示，不连接游戏。",
+                13f,
+                Color.LTGRAY
+            )
         )
 
-        val panelParams = LinearLayout.LayoutParams(-1, -2)
+        val panelParams =
+            LinearLayout.LayoutParams(-1, -2)
+
         panelParams.bottomMargin = dp(22)
         root.addView(panel, panelParams)
 
-        root.addView(text("功能展示", 21f, white, true))
+        root.addView(
+            text("功能展示", 21f, white, true)
+        )
 
         addCard(
             root,
@@ -145,51 +429,46 @@ class MainActivity : Activity() {
             textSize = 16f
             gravity = Gravity.CENTER
             setTextColor(white)
-            setPadding(dp(12), dp(15), dp(12), dp(15))
+
+            setPadding(
+                dp(12), dp(15),
+                dp(12), dp(15)
+            )
+
             background = GradientDrawable().apply {
                 setColor(Color.rgb(0, 105, 190))
                 cornerRadius = dp(12).toFloat()
             }
-            }
-    button.setOnClickListener {
-    val paths = listOf(
-        "/system/bin/su",
-        "/system/xbin/su",
-        "/sbin/su",
-        "/system/app/Superuser.apk",
-        "/data/adb/magisk"
-    )
+        }
 
-    val found = paths.any {
-        java.io.File(it).exists()
-    }
+        button.setOnClickListener {
 
-    val testKeys = android.os.Build.TAGS?.contains("test-keys") == true
+            status.text = "✓ 离线演示状态正常"
 
-    status.text = if (found || testKeys) {
-        "⚠ 检测到疑似 Root 环境"
-    } else {
-        "✓ 未发现常见 Root 标志"
-    }
-
-    Toast.makeText(
-        this@MainActivity,
-        status.text,
-        Toast.LENGTH_LONG
-    ).show()
- }
+            Toast.makeText(
+                this@MainActivity,
+                status.text,
+                Toast.LENGTH_LONG
+            ).show()
+        }
 
         root.addView(button)
 
         val footer = text(
-            "XXI KERNEL  |  OFFLINE DEMO",
+            "XXI KERNEL | OFFLINE DEMO",
             11f,
             Color.GRAY
         )
+
         footer.gravity = Gravity.CENTER
         footer.setPadding(0, dp(25), 0, dp(12))
+
         root.addView(footer)
 
         setContentView(scroll)
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
     }
 }
