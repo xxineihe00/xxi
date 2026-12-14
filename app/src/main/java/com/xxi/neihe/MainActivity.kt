@@ -330,9 +330,83 @@ class MainActivity : Activity() {
             paint.alpha = 255
             paint.clearShadowLayer()
 
-            canvas.restoreToCount(save)
+        canvas.restoreToCount(save)
+
+            // XXI KERNEL 粒子文字
+            val title = "XXI KERNEL"
+            val textProgress =
+                ((progress - 0.48f) / 0.52f).coerceIn(0f, 1f)
+
+            val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.WHITE
+                textSize = dpF(27f)
+                typeface = Typeface.create(
+                    "sans-serif",
+                    Typeface.BOLD
+                )
+                textAlign = Paint.Align.CENTER
+            }
+
+            val textPath = Path()
+            val textWidth = textPaint.measureText(title)
+            val textTop = logoRect.bottom + dpF(32f)
+
+            textPaint.getTextPath(
+                title,
+                0,
+                title.length,
+                width / 2f - textWidth / 2f,
+                textTop + dpF(25f),
+                textPath
+            )
+
+            val bounds = RectF()
+            textPath.computeBounds(bounds, true)
+
+            val textRandom = Random(88)
+            val easedText = textProgress * textProgress *
+                (3f - 2f * textProgress)
+
+            paint.style = Paint.Style.FILL
+
+            repeat(1800) { i ->
+                val targetX = bounds.left +
+                    textRandom.nextFloat() * bounds.width()
+                val targetY = bounds.top +
+                    textRandom.nextFloat() * bounds.height()
+
+                if (textPath.contains(targetX, targetY)) {
+                    val startX = textRandom.nextFloat() * width
+                    val startY = textRandom.nextFloat() * height
+
+                    val currentX = startX +
+                        (targetX - startX) * easedText
+                    val currentY = startY +
+                        (targetY - startY) * easedText
+
+                    paint.color = if (i % 4 == 0) {
+                        Color.CYAN
+                    } else {
+                        Color.WHITE
+                    }
+
+                    paint.alpha = (textProgress * 255)
+                        .toInt().coerceIn(0, 255)
+
+                    canvas.drawCircle(
+                        currentX,
+                        currentY,
+                        dpF(1.1f),
+                        paint
+                    )
+                }
+            }
+
+            paint.alpha = 255
+            paint.style = Paint.Style.FILL
         }
-    }
+    }   
+        
 
     // ==============================
     // ORIGINAL MAIN INTERFACE
