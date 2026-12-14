@@ -575,8 +575,8 @@ override fun onAnimationEnd(
 
         // 权限说明
         val description = text(
-            "本应用需要 Root 权限才能正常运行内核文件。\n" +
-            "请确认您的设备已 Root，并在授权管理器中允许本应用获取 Root 权限，然后重新检测。",
+            "本应用需要 Root 权限才能正常运行。\n" +
+            "请确认您的设备已 Root",
             15f,
             Color.rgb(175, 185, 200)
         )
