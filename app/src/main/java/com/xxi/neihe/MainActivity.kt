@@ -1,5 +1,7 @@
 package com.xxi.neihe
 
+import java.util.concurrent.TimeUnit
+
 import android.app.Activity
 import android.os.Bundle
 import android.graphics.*
