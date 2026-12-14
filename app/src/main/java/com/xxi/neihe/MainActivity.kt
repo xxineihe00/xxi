@@ -504,13 +504,7 @@ override fun onAnimationEnd(
             setBackgroundColor(Color.rgb(3, 8, 18))
         }
 
-        scroll.addView(
-            root,
-            ScrollView.LayoutParams(
-                -1,
-                -1
-            )
-        )
+        scroll.addView(root)
 
         // 警告图标容器
         val iconBox = LinearLayout(this).apply {
