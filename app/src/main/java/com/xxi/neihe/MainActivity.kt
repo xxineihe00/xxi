@@ -791,11 +791,8 @@ override fun onAnimationEnd(
             text("功能展示", 21f, white, true)
         )
 
-        addCard(
-            root,
-            "01  人物绘制演示",
-            "展示虚拟人物轮廓示意，不读取游戏数据。"
-        )
+        
+            addRootStatusCard(root)
 
         addCard(
             root,
