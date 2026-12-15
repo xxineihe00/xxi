@@ -849,36 +849,6 @@ override fun onAnimationEnd(
             "展示应用版本和离线运行状态。"
         )
 
-        val button = TextView(this).apply {
-            text = "检查演示状态"
-            textSize = 16f
-            gravity = Gravity.CENTER
-            setTextColor(white)
-
-            setPadding(
-                dp(12), dp(15),
-                dp(12), dp(15)
-            )
-
-            background = GradientDrawable().apply {
-                setColor(Color.rgb(0, 105, 190))
-                cornerRadius = dp(12).toFloat()
-            }
-        }
-
-        button.setOnClickListener {
-
-            status.text = "✓ 离线演示状态正常"
-
-            Toast.makeText(
-                this@MainActivity,
-                status.text,
-                Toast.LENGTH_LONG
-            ).show()
-        }
-
-        root.addView(button)
-
         val footer = text(
             "XXI KERNEL | OFFLINE DEMO",
             11f,
