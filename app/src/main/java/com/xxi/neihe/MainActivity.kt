@@ -1,5 +1,5 @@
 package com.xxi.neihe
-
+import android.os.Build
 import java.util.concurrent.TimeUnit
 
 import android.app.Activity
@@ -68,6 +68,116 @@ class MainActivity : Activity() {
         val params = LinearLayout.LayoutParams(-1, -2)
         params.bottomMargin = dp(14)
         parent.addView(box, params)
+    }
+    private fun addSystemInfoCard(parent: LinearLayout) {
+
+    val panel = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        background = cardBackground()
+        setPadding(
+            dp(18), dp(16),
+            dp(18), dp(16)
+        )
+    }
+
+    // 标题
+    panel.addView(
+        text("02  系统信息", 19f, blue, true)
+    )
+
+    val device =
+        "${Build.MANUFACTURER} ${Build.MODEL}"
+
+    val system =
+        "Android ${Build.VERSION.RELEASE} · API ${Build.VERSION.SDK_INT}"
+
+    val architecture =
+        Build.SUPPORTED_ABIS.firstOrNull() ?: "未知"
+
+    val kernel =
+        System.getProperty("os.version") ?: "未知"
+
+    val appVersion = try {
+        @Suppress("DEPRECATION")
+        packageManager.getPackageInfo(
+            packageName, 0
+        ).versionName ?: "未知"
+    } catch (e: Exception) {
+        "未知"
+    }
+
+    val information = listOf(
+        "设备" to device,
+        "系统" to system,
+        "架构" to architecture,
+        "内核" to kernel,
+        "软件" to "XXI KERNEL V$appVersion"
+    )
+
+    information.forEachIndexed { index, item ->
+
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(
+                0, dp(13), 0, dp(13)
+            )
+        }
+
+        val label = text(
+            item.first,
+            14f,
+            Color.WHITE,
+            true
+        )
+
+        row.addView(
+            label,
+            LinearLayout.LayoutParams(
+                dp(65), -2
+            )
+        )
+
+        val value = text(
+            item.second,
+            13f,
+            Color.rgb(165, 185, 205)
+        )
+
+        value.gravity = Gravity.RIGHT
+        value.setPadding(dp(5), 0, 0, 0)
+
+        row.addView(
+            value,
+            LinearLayout.LayoutParams(
+                0, -2, 1f
+            )
+        )
+
+        panel.addView(row)
+
+        if (index != information.lastIndex) {
+            val divider = View(this).apply {
+                setBackgroundColor(
+                    Color.rgb(0, 75, 105)
+                )
+            }
+
+            panel.addView(
+                divider,
+                LinearLayout.LayoutParams(
+                    -1, dp(1)
+                )
+            )
+        }
+    }
+
+    val params =
+        LinearLayout.LayoutParams(-1, -2)
+
+    params.bottomMargin = dp(14)
+
+    parent.addView(panel, params)
     }
     private fun addRootStatusCard(parent: LinearLayout) {
 
@@ -831,23 +941,11 @@ override fun onAnimationEnd(
         
             addRootStatusCard(root)
 
-        addCard(
-            root,
-            "02  灵敏度实验室",
-            "本地展示灵敏度参数面板，不修改游戏设置。"
-        )
+        // 01 ROOT 状态检测
+addRootStatusCard(root)
 
-        addCard(
-            root,
-            "03  弹道轨迹演示",
-            "使用虚拟数据展示轨迹动画，不追踪真实子弹。"
-        )
-
-        addCard(
-            root,
-            "04  系统信息",
-            "展示应用版本和离线运行状态。"
-        )
+// 02 系统信息
+addSystemInfoCard(root)
 
         val footer = text(
             "XXI KERNEL | OFFLINE DEMO",
