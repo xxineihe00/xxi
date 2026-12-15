@@ -914,14 +914,26 @@ override fun onAnimationEnd(
 
     private fun showMainScreen() {
 
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundColor(bg)
-            setPadding(dp(20), dp(20), dp(20), dp(20))
-        }
+val outer = LinearLayout(this).apply {
+    orientation = LinearLayout.VERTICAL
+    setBackgroundColor(bg)
+}
 
-        val scroll = ScrollView(this)
-        scroll.addView(root)
+val root = LinearLayout(this).apply {
+    orientation = LinearLayout.VERTICAL
+    setBackgroundColor(bg)
+    setPadding(dp(20), dp(20), dp(20), dp(20))
+}
+
+val scroll = ScrollView(this)
+scroll.addView(root)
+
+outer.addView(
+    scroll,
+    LinearLayout.LayoutParams(
+        -1, 0, 1f
+    )
+)
 
         root.addView(
             text("XXI KERNEL", 29f, blue, true)
