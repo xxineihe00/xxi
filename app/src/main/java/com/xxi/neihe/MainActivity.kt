@@ -82,7 +82,7 @@ class MainActivity : Activity() {
 
     // 标题
     panel.addView(
-        text("02  系统信息", 19f, blue, true)
+        text("03  系统信息", 19f, blue, true)
     )
 
     val device =
