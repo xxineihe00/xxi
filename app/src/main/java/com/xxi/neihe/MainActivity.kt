@@ -69,7 +69,44 @@ class MainActivity : Activity() {
         params.bottomMargin = dp(14)
         parent.addView(box, params)
     }
+    private fun addRootStatusCard(parent: LinearLayout) {
 
+    val box = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        background = cardBackground()
+        setPadding(dp(18), dp(16), dp(18), dp(16))
+    }
+
+    box.addView(
+        text("01  ROOT 状态检测", 19f, blue, true)
+    )
+
+    val result = text(
+        "正在检测 ROOT 状态...",
+        16f,
+        Color.LTGRAY,
+        true
+    )
+
+    result.setPadding(0, dp(14), 0, 0)
+    box.addView(result)
+
+    val params = LinearLayout.LayoutParams(-1, -2)
+    params.bottomMargin = dp(14)
+
+    parent.addView(box, params)
+
+    checkRootPermission { granted ->
+
+        if (granted) {
+            result.text = "✓ ROOT 权限已获取"
+            result.setTextColor(Color.GREEN)
+        } else {
+            result.text = "✕ ROOT 权限未获取"
+            result.setTextColor(Color.RED)
+        }
+    }
+    }
     // =================================
     // XXI ROOT PERMISSION CHECK
     // =================================
