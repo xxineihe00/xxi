@@ -1,5 +1,5 @@
 package com.xxi.neihe
-import android.os.Build
+
 import java.util.concurrent.TimeUnit
 
 import android.app.Activity
@@ -48,80 +48,6 @@ class MainActivity : Activity() {
         }
     }
 
-    
-    // =================================
-    // XXI NEON UI COMPONENTS
-    // =================================
-
-    private fun neonPanel(): GradientDrawable {
-        return GradientDrawable().apply {
-            setColor(Color.rgb(5, 19, 32))
-            cornerRadius = dp(20).toFloat()
-            setStroke(dp(1), Color.rgb(0, 175, 235))
-        }
-    }
-
-    private fun featureCard(
-        number: String,
-        icon: String,
-        title: String,
-        description: String
-    ): LinearLayout {
-
-        val card = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            background = neonPanel()
-            setPadding(dp(13), dp(16), dp(10), dp(16))
-            elevation = dp(5).toFloat()
-        }
-
-        val iconText = text(
-            icon,
-            29f,
-            Color.rgb(0, 205, 255),
-            true
-        )
-
-        card.addView(iconText)
-
-        val heading = text(
-            "$number  $title",
-            16f,
-            Color.rgb(0, 195, 255),
-            true
-        )
-
-        heading.setPadding(0, dp(12), 0, dp(8))
-        card.addView(heading)
-
-        val desc = text(
-            description,
-            12f,
-            Color.rgb(190, 215, 230)
-        )
-
-        desc.setLineSpacing(dp(3).toFloat(), 1f)
-        card.addView(desc)
-
-        card.setOnClickListener {
-            Toast.makeText(
-                this@MainActivity,
-                "$title：本地演示模块",
-                Toast.LENGTH_SHORT
-            ).show()
-        }
-
-        return card
-    }
-
-    // =================================
-    // DEVICE INFORMATION
-    // =================================
-
-    // ==============================
-    // FEATURE CARD
-    // ==============================
-
     private fun addCard(
         parent: LinearLayout,
         title: String,
@@ -130,164 +56,63 @@ class MainActivity : Activity() {
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = cardBackground()
-            setPadding(
-                dp(18), dp(16),
-                dp(18), dp(16)
-            )
+            setPadding(dp(18), dp(16), dp(18), dp(16))
         }
 
-        box.addView(
-            text(title, 19f, blue, true)
-        )
+        box.addView(text(title, 19f, blue, true))
 
-        val desc = text(
-            description,
-            14f,
-            white
-        )
-
+        val desc = text(description, 14f, white)
         desc.setPadding(0, dp(9), 0, 0)
-
         box.addView(desc)
 
-        val params =
-            LinearLayout.LayoutParams(-1, -2)
-
+        val params = LinearLayout.LayoutParams(-1, -2)
         params.bottomMargin = dp(14)
-
         parent.addView(box, params)
     }
-
-    private fun addDeviceRow(
-        parent: LinearLayout,
-        icon: String,
-        label: String,
-        value: String
-    ) {
-
-        val row = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, dp(10), 0, dp(10))
-        }
-
-        val iconView = text(
-            icon,
-            19f,
-            Color.CYAN,
-            true
-        )
-
-        row.addView(
-            iconView,
-            LinearLayout.LayoutParams(dp(35), -2)
-        )
-
-        val name = text(
-            label,
-            13f,
-            Color.rgb(170, 215, 235)
-        )
-
-        row.addView(
-            name,
-            LinearLayout.LayoutParams(dp(90), -2)
-        )
-
-        val valueView = text(
-            value,
-            12f,
-            Color.WHITE
-        )
-
-        valueView.maxLines = 3
-        valueView.setPadding(dp(5), 0, 0, 0)
-
-        row.addView(
-            valueView,
-            LinearLayout.LayoutParams(0, -2, 1f)
-        )
-
-        parent.addView(row)
-
-        val divider = View(this).apply {
-            setBackgroundColor(Color.rgb(0, 75, 105))
-        }
-
-        parent.addView(
-            divider,
-            LinearLayout.LayoutParams(-1, dp(1))
-        )
-    }
-
-    private fun getDeviceInformation(): List<Pair<String, String>> {
-
-        val device = "${Build.MANUFACTURER} ${Build.MODEL}"
-
-        val system =
-            "Android ${Build.VERSION.RELEASE} · API ${Build.VERSION.SDK_INT}"
-
-        val architecture =
-            Build.SUPPORTED_ABIS.firstOrNull() ?: "未知"
-
-        val kernel =
-            System.getProperty("os.version") ?: "未知"
-
-        val appVersion = try {
-            @Suppress("DEPRECATION")
-            packageManager.getPackageInfo(
-                packageName,
-                0
-            ).versionName ?: "未知"
-        } catch (e: Exception) {
-            "未知"
-        }
-
-        return listOf(
-            "设备型号" to device,
-            "系统版本" to system,
-            "架构信息" to architecture,
-            "内核版本" to kernel,
-            "软件版本" to "XXI KERNEL V$appVersion"
-        )
-    }
-
 
     // =================================
     // XXI ROOT PERMISSION CHECK
     // =================================
 
     private fun checkRootPermission(
-    callback: (Boolean) -> Unit
-) {
-    Thread {
-        var granted = false
+        callback: (Boolean) -> Unit
+    ) {
+        Thread {
 
-        try {
-            val process = Runtime.getRuntime().exec(
-                arrayOf("su", "-c", "id -u")
-            )
+            var granted = false
 
-            val output = process.inputStream
-                .bufferedReader()
-                .use { it.readText() }
+            try {
+                val process = Runtime.getRuntime().exec(
+                    arrayOf("su", "-c", "id -u")
+                )
 
-            val exitCode = process.waitFor()
+                val finished = process.waitFor(
+                    5,
+                    TimeUnit.SECONDS
+                )
 
-            granted = exitCode == 0 &&
-                    output.trim() == "0"
+                if (finished) {
 
-            process.destroy()
+                    val output = process.inputStream
+                        .bufferedReader()
+                        .use { it.readText() }
 
-        } catch (e: Exception) {
-            granted = false
-        }
+                    granted = process.exitValue() == 0 &&
+                            output.trim() == "0"
 
-        runOnUiThread {
-            callback(granted)
-        }
+                } else {
+                    process.destroyForcibly()
+                }
 
-    }.start()
+            } catch (e: Exception) {
+                granted = false
+            }
+
+            runOnUiThread {
+                callback(granted)
+            }
+
+        }.start()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -455,15 +280,15 @@ override fun onAnimationEnd(
             .setDuration(180)
             .withEndAction {
 
-            checkRootPermission { granted ->
+    checkRootPermission { granted ->
 
-    if (granted) {
-        showMainScreen()
-    } else {
-        showRootPage()
-    }
+        if (granted) {
 
-            }
+            showMainScreen()
+
+        } else {
+
+            showRootPage()
 
         }
 
@@ -906,26 +731,14 @@ override fun onAnimationEnd(
 
     private fun showMainScreen() {
 
-val outer = LinearLayout(this).apply {
-    orientation = LinearLayout.VERTICAL
-    setBackgroundColor(bg)
-}
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(bg)
+            setPadding(dp(20), dp(20), dp(20), dp(20))
+        }
 
-val root = LinearLayout(this).apply {
-    orientation = LinearLayout.VERTICAL
-    setBackgroundColor(bg)
-    setPadding(dp(20), dp(20), dp(20), dp(20))
-}
-
-val scroll = ScrollView(this)
-scroll.addView(root)
-
-outer.addView(
-    scroll,
-    LinearLayout.LayoutParams(
-        -1, 0, 1f
-    )
-)
+        val scroll = ScrollView(this)
+        scroll.addView(root)
 
         root.addView(
             text("XXI KERNEL", 29f, blue, true)
@@ -996,50 +809,17 @@ outer.addView(
             "使用虚拟数据展示轨迹动画，不追踪真实子弹。"
         )
 
-        // ==============================
-        // 04 ABOUT DEVICE INFORMATION
-        // ==============================
-
-        val devicePanel = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            background = cardBackground()
-            setPadding(
-                dp(18), dp(18),
-                dp(18), dp(18)
-            )
-        }
-
-        devicePanel.addView(
-            text(
-                "04  关于本机信息",
-                20f,
-                blue,
-                true
-            )
+        addCard(
+            root,
+            "04  系统信息",
+            "展示应用版本和离线运行状态。"
         )
 
-        val deviceInfo = getDeviceInformation()
-
-        deviceInfo.forEach { item ->
-            addDeviceRow(
-                devicePanel,
-                "◆",
-                item.first,
-                item.second
-            )
-        }
-
-        val deviceParams =
-            LinearLayout.LayoutParams(-1, -2)
-
-        deviceParams.bottomMargin = dp(16)
-
-        root.addView(devicePanel, deviceParams)
         val button = TextView(this).apply {
             text = "检查演示状态"
             textSize = 16f
             gravity = Gravity.CENTER
-            setTextColor(Color.WHITE)
+            setTextColor(white)
 
             setPadding(
                 dp(12), dp(15),
@@ -1054,26 +834,13 @@ outer.addView(
 
         button.setOnClickListener {
 
-    button.isEnabled = false
-    button.text = "正在检测..."
-
-    checkRootPermission { granted ->
-
-        button.isEnabled = true
-        button.text = "重新检测 Root 权限"
-
-        if (granted) {
-            showMainScreen()
-        } else {
-            status.text = "✕ Root 权限尚未授权"
+            status.text = "✓ 离线演示状态正常"
 
             Toast.makeText(
                 this@MainActivity,
-                "未检测到 Root 授权",
-                Toast.LENGTH_SHORT
+                status.text,
+                Toast.LENGTH_LONG
             ).show()
-        }
-    }
         }
 
         root.addView(button)
