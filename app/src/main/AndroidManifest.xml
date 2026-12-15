@@ -16,7 +16,7 @@
             android:name=".LauncherDefault"
             android:targetActivity=".MainActivity"
             android:label="XXI KERNEL"
-            android:icon="@drawable/logo_default"
+            android:icon="@drawable/logo_edxh"
             android:enabled="true"
             android:exported="true">
 
