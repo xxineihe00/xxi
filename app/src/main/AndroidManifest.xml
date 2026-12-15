@@ -1,16 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
     <application
         android:theme="@android:style/Theme.Material.NoActionBar"
-        android:label="xxi内核"
+        android:label="XXI KERNEL"
+        android:icon="@mipmap/ic_launcher"
         android:allowBackup="false">
+
+        <!-- 主程序，不直接显示为桌面入口 -->
         <activity
             android:name=".MainActivity"
+            android:exported="true" />
+
+        <!-- 默认图标 -->
+        <activity-alias
+            android:name=".LauncherDefault"
+            android:targetActivity=".MainActivity"
+            android:label="XXI KERNEL"
+            android:icon="@mipmap/ic_launcher"
+            android:enabled="true"
             android:exported="true">
+
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-        </activity>
+        </activity-alias>
+
+        <!-- 系统工具图标 -->
+        <activity-alias
+            android:name=".LauncherTools"
+            android:targetActivity=".MainActivity"
+            android:label="系统工具"
+            android:icon="@mipmap/ic_launcher"
+            android:enabled="false"
+            android:exported="true">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+
+        <!-- 设备管理图标 -->
+        <activity-alias
+            android:name=".LauncherDevice"
+            android:targetActivity=".MainActivity"
+            android:label="设备管理"
+            android:icon="@mipmap/ic_launcher"
+            android:enabled="false"
+            android:exported="true">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+
     </application>
+
 </manifest>
