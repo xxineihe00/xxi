@@ -1116,7 +1116,7 @@ val identityCard = LinearLayout(this).apply {
 
     addView(
         text(
-            "01 更改应用图标和名字",
+            "01 应用伪装",
             19f,
             blue,
             true
@@ -1124,7 +1124,7 @@ val identityCard = LinearLayout(this).apply {
     )
 
     val description = text(
-        "点击选择桌面应用名称和图标",
+        "点击更改应用名称和图标",
         14f,
         white
     )
