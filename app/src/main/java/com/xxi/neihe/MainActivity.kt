@@ -940,10 +940,7 @@ override fun onAnimationEnd(
 
         
           
-    addRootStatusCard(root）
-
-    // 01 ROOT 状态检测
-addRootStatusCard(root)
+    addRootStatusCard(root)
 
 // 02 系统信息
 addSystemInfoCard(root)
