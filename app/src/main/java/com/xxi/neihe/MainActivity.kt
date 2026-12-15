@@ -812,7 +812,7 @@ override fun onAnimationEnd(
 
         panel.addView(
             text(
-                "欢迎使用XXi公益内核。",
+                "欢迎使用XXi公益内核",
                 13f,
                 Color.LTGRAY
             )
