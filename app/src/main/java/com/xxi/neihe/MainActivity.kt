@@ -258,44 +258,65 @@ class MainActivity : Activity() {
     // =================================
 
     private fun checkRootPermission(
-        callback: (Boolean) -> Unit
-    ) {
-        Thread {
+    callback: (Boolean) -> Unit
+) {
 
-            var granted = false
+    Thread {
 
-            try {
-                val process = Runtime.getRuntime().exec(
-                    arrayOf("su", "-c", "id -u")
-                )
+        var granted = false
+        var process: Process? = null
 
-                val finished = process.waitFor(
-                    5,
-                    TimeUnit.SECONDS
-                )
+        try {
 
-                if (finished) {
+            process = Runtime.getRuntime().exec(
+                arrayOf("su", "-c", "id -u")
+            )
 
-                    val output = process.inputStream
-                        .bufferedReader()
-                        .use { it.readText() }
+            val p = process
 
-                    granted = process.exitValue() == 0 &&
-                            output.trim() == "0"
+            val completed =
+                java.util.concurrent.atomic.AtomicBoolean(false)
 
-                } else {
-                    process.destroyForcibly()
+            val handler = android.os.Handler(
+                android.os.Looper.getMainLooper()
+            )
+
+            // 5秒超时保护
+            val timeout = Runnable {
+                if (!completed.get()) {
+                    p.destroy()
                 }
-
-            } catch (e: Exception) {
-                granted = false
             }
 
-            runOnUiThread {
-                callback(granted)
-            }
+            handler.postDelayed(timeout, 5000)
 
-        }.start()
+            val output = p.inputStream
+                .bufferedReader()
+                .use { it.readText() }
+
+            val exitCode = p.waitFor()
+
+            completed.set(true)
+            handler.removeCallbacks(timeout)
+
+            granted = exitCode == 0 &&
+                    output.trim() == "0"
+
+        } catch (e: Exception) {
+
+            granted = false
+
+        } finally {
+
+            process?.destroy()
+
+        }
+
+        runOnUiThread {
+            callback(granted)
+        }
+
+    }.start()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
