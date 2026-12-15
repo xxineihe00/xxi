@@ -1068,7 +1068,7 @@ outer.addView(
             text = "检查演示状态"
             textSize = 16f
             gravity = Gravity.CENTER
-            setTextColor(white)
+            setTextColor(Color.WHITE)
 
             setPadding(
                 dp(12), dp(15),
