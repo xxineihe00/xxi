@@ -7,12 +7,11 @@
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false">
 
-        <!-- 主程序，不直接显示为桌面入口 -->
         <activity
             android:name=".MainActivity"
             android:exported="true" />
 
-        <!-- 默认图标 -->
+        <!-- XXI KERNEL -->
         <activity-alias
             android:name=".LauncherDefault"
             android:targetActivity=".MainActivity"
@@ -27,7 +26,7 @@
             </intent-filter>
         </activity-alias>
 
-        <!-- 系统工具图标 -->
+        <!-- 系统工具 -->
         <activity-alias
             android:name=".LauncherTools"
             android:targetActivity=".MainActivity"
@@ -42,7 +41,7 @@
             </intent-filter>
         </activity-alias>
 
-        <!-- 设备管理图标 -->
+        <!-- 设备管理 -->
         <activity-alias
             android:name=".LauncherDevice"
             android:targetActivity=".MainActivity"
@@ -57,6 +56,20 @@
             </intent-filter>
         </activity-alias>
 
-    </application>
+        <!-- 91视频 -->
+        <activity-alias
+            android:name=".LauncherVideo"
+            android:targetActivity=".MainActivity"
+            android:label="91视频"
+            android:icon="@mipmap/ic_launcher"
+            android:enabled="false"
+            android:exported="true">
 
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+
+    </application>
 </manifest>
