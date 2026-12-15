@@ -16,6 +16,7 @@ import android.view.animation.DecelerateInterpolator
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.ArrayAdapter
 import android.widget.Toast
 import kotlin.random.Random
 
