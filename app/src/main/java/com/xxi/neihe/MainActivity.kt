@@ -801,7 +801,7 @@ override fun onAnimationEnd(
         )
 
         status = text(
-            "● 离线演示模式已启动",
+            "公告",
             19f,
             white,
             true
@@ -812,7 +812,7 @@ override fun onAnimationEnd(
 
         panel.addView(
             text(
-                "当前为本地界面演示，不连接游戏。",
+                "欢迎使用XXi公益内核。",
                 13f,
                 Color.LTGRAY
             )
