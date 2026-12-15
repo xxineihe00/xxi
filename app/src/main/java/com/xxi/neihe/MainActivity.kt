@@ -484,14 +484,6 @@ override fun onAnimationEnd(
             .setDuration(180)
             .withEndAction {
 
-    checkRootPermission { granted ->
-
-        if (granted) {
-
-            showMainScreen()
-
-        } else {
-
             showRootPage()
 
         }
