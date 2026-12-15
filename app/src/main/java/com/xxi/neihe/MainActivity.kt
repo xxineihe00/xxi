@@ -206,29 +206,9 @@ private fun changeAppAppearance(
         "LauncherVideo"
     )
 
-    val adapter = object : ArrayAdapter<String>(
-        this,
-        android.R.layout.simple_list_item_1,
-        names
-    ) {
-        override fun getView(
-            position: Int,
-            convertView: android.view.View?,
-            parent: android.view.ViewGroup
-        ): android.view.View {
-            val item = super.getView(position, convertView, parent)
-            val textView = item as android.widget.TextView
-            textView.setTextColor(Color.BLACK)
-            textView.textSize = 18f
-            textView.setPadding(30, 24, 20, 24)
-            return item
-        }
-    }
-
     AlertDialog.Builder(this)
         .setTitle("应用名称与图标")
-        .setMessage("请选择要使用的桌面应用名称：")
-        .setAdapter(adapter) { _, which ->
+        .setItems(names) { _, which ->
             switchLauncher(aliases[which])
         }
         .setNegativeButton("取消", null)
