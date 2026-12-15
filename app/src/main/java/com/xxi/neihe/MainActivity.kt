@@ -72,6 +72,101 @@ class MainActivity : Activity() {
         params.bottomMargin = dp(14)
         parent.addView(box, params)
     }
+    
+    // =====================================
+    // XXI KERNEL APP IDENTITY SWITCH
+    // =====================================
+
+    private fun switchLauncher(alias: String) {
+
+        val aliases = listOf(
+            "LauncherDefault",
+            "LauncherTools",
+            "LauncherDevice",
+            "LauncherVideo"
+        )
+
+        if (alias !in aliases) return
+
+        try {
+
+            val pm = packageManager
+
+            val selected = ComponentName(
+                this,
+                "$packageName.$alias"
+            )
+
+            // 先启用新入口，避免桌面入口暂时全部消失
+            pm.setComponentEnabledSetting(
+                selected,
+                PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                PackageManager.DONT_KILL_APP
+            )
+
+            // 再关闭其他入口
+            aliases.filter { it != alias }.forEach {
+
+                val component = ComponentName(
+                    this,
+                    "$packageName.$it"
+                )
+
+                pm.setComponentEnabledSetting(
+                    component,
+                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                    PackageManager.DONT_KILL_APP
+                )
+            }
+
+            Toast.makeText(
+                this,
+                "桌面名称切换成功，请检查桌面刷新状态",
+                Toast.LENGTH_LONG
+            ).show()
+
+        } catch (e: Exception) {
+
+            Toast.makeText(
+                this,
+                "切换失败：" + (e.message ?: "未知错误"),
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
+    // =====================================
+    // IDENTITY SELECTION DIALOG
+    // =====================================
+
+    private fun showIdentityDialog() {
+
+        val names = arrayOf(
+            "XXI KERNEL（默认）",
+            "系统工具",
+            "设备管理",
+            "91视频"
+        )
+
+        val aliases = arrayOf(
+            "LauncherDefault",
+            "LauncherTools",
+            "LauncherDevice",
+            "LauncherVideo"
+        )
+
+        AlertDialog.Builder(this)
+            .setTitle("应用名称与图标")
+            .setMessage("请选择要使用的桌面应用名称：")
+            .setItems(names) { _, which ->
+
+                switchLauncher(aliases[which])
+
+            }
+            .setNegativeButton("取消", null)
+            .show()
+    }
+
     private fun addSystemInfoCard(parent: LinearLayout) {
 
     val panel = LinearLayout(this).apply {
