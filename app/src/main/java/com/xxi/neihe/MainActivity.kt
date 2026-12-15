@@ -260,56 +260,27 @@ class MainActivity : Activity() {
     private fun checkRootPermission(
     callback: (Boolean) -> Unit
 ) {
-
     Thread {
-
         var granted = false
-        var process: Process? = null
 
         try {
-
-            process = Runtime.getRuntime().exec(
+            val process = Runtime.getRuntime().exec(
                 arrayOf("su", "-c", "id -u")
             )
 
-            val p = process
-
-            val completed =
-                java.util.concurrent.atomic.AtomicBoolean(false)
-
-            val handler = android.os.Handler(
-                android.os.Looper.getMainLooper()
-            )
-
-            // 5秒超时保护
-            val timeout = Runnable {
-                if (!completed.get()) {
-                    p.destroy()
-                }
-            }
-
-            handler.postDelayed(timeout, 5000)
-
-            val output = p.inputStream
+            val output = process.inputStream
                 .bufferedReader()
                 .use { it.readText() }
 
-            val exitCode = p.waitFor()
-
-            completed.set(true)
-            handler.removeCallbacks(timeout)
+            val exitCode = process.waitFor()
 
             granted = exitCode == 0 &&
                     output.trim() == "0"
 
+            process.destroy()
+
         } catch (e: Exception) {
-
             granted = false
-
-        } finally {
-
-            process?.destroy()
-
         }
 
         runOnUiThread {
