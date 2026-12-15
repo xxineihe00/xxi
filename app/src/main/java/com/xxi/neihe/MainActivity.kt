@@ -1036,11 +1036,48 @@ override fun onAnimationEnd(
             text("功能展示", 21f, white, true)
         )
 // 01 更改应用图标和名字
-addCard(
-    root,
-    "01 应用伪装",
-    "自定义应用名称与桌面图标"
-)
+
+val identityCard = LinearLayout(this).apply {
+
+    orientation = LinearLayout.VERTICAL
+    background = cardBackground()
+
+    setPadding(
+        dp(18), dp(16),
+        dp(18), dp(16)
+    )
+
+    addView(
+        text(
+            "01 更改应用图标和名字",
+            19f,
+            blue,
+            true
+        )
+    )
+
+    val description = text(
+        "点击选择桌面应用名称和图标",
+        14f,
+        white
+    )
+
+    description.setPadding(0, dp(9), 0, 0)
+
+    addView(description)
+
+    setOnClickListener {
+        showIdentityDialog()
+    }
+}
+
+val identityParams =
+    LinearLayout.LayoutParams(-1, -2)
+
+identityParams.bottomMargin = dp(14)
+
+root.addView(identityCard, identityParams)
+
         
           
     addRootStatusCard(root)
