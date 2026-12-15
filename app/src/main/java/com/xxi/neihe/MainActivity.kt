@@ -484,7 +484,15 @@ override fun onAnimationEnd(
             .setDuration(180)
             .withEndAction {
 
-            showRootPage()
+            checkRootPermission { granted ->
+
+    if (granted) {
+        showMainScreen()
+    } else {
+        showRootPage()
+    }
+
+            }
 
         }
 
@@ -1075,13 +1083,26 @@ outer.addView(
 
         button.setOnClickListener {
 
-            status.text = "✓ 离线演示状态正常"
+    button.isEnabled = false
+    button.text = "正在检测..."
+
+    checkRootPermission { granted ->
+
+        button.isEnabled = true
+        button.text = "重新检测 Root 权限"
+
+        if (granted) {
+            showMainScreen()
+        } else {
+            status.text = "✕ Root 权限尚未授权"
 
             Toast.makeText(
                 this@MainActivity,
-                status.text,
-                Toast.LENGTH_LONG
+                "未检测到 Root 授权",
+                Toast.LENGTH_SHORT
             ).show()
+        }
+    }
         }
 
         root.addView(button)
