@@ -73,6 +73,57 @@ class MainActivity : Activity() {
         parent.addView(box, params)
     }
     
+private fun changeAppAppearance(
+    aliasName: String
+) {
+    val aliases = listOf(
+        ".LauncherDefault",
+        ".LauncherTools",
+        ".LauncherDevice",
+        ".LauncherLab"
+    )
+
+    if (aliasName !in aliases) return
+
+    val pm = packageManager
+
+    val selected = ComponentName(
+        this,
+        packageName + aliasName
+    )
+
+    try {
+        // 启用新的桌面入口
+        pm.setComponentEnabledSetting(
+            selected,
+            PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+            PackageManager.DONT_KILL_APP
+        )
+
+        // 禁用其他桌面入口
+        aliases.filter { it != aliasName }.forEach {
+            pm.setComponentEnabledSetting(
+                ComponentName(this, packageName + it),
+                PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                PackageManager.DONT_KILL_APP
+            )
+        }
+
+        Toast.makeText(
+            this,
+            "应用名称切换成功，请检查桌面",
+            Toast.LENGTH_LONG
+        ).show()
+
+    } catch (e: Exception) {
+        Toast.makeText(
+            this,
+            "切换失败：" + e.message,
+            Toast.LENGTH_LONG
+        ).show()
+    }
+}
+
     // =====================================
     // XXI KERNEL APP IDENTITY SWITCH
     // =====================================
