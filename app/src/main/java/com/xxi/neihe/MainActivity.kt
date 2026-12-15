@@ -1084,7 +1084,7 @@ root.addView(identityCard, identityParams)
 
 // 03 系统信息
 addSystemInfoCard(root)
-
+addAppAppearanceCard(root)
         val footer = text(
             "XXI KERNEL | OFFLINE DEMO",
             11f,
