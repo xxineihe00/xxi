@@ -192,33 +192,48 @@ private fun changeAppAppearance(
     // =====================================
 
     private fun showIdentityDialog() {
+    val names = arrayOf(
+        "XXI KERNEL（默认）",
+        "系统工具",
+        "设备管理",
+        "91视频"
+    )
 
-        val names = arrayOf(
-            "XXI KERNEL（默认）",
-            "系统工具",
-            "设备管理",
-            "91视频"
-        )
+    val aliases = arrayOf(
+        "LauncherDefault",
+        "LauncherTools",
+        "LauncherDevice",
+        "LauncherVideo"
+    )
 
-        val aliases = arrayOf(
-            "LauncherDefault",
-            "LauncherTools",
-            "LauncherDevice",
-            "LauncherVideo"
-        )
-
-        AlertDialog.Builder(this)
-            .setTitle("应用名称与图标")
-            .setMessage("请选择要使用的桌面应用名称：")
-            .setItems(names) { _, which ->
-
-                switchLauncher(aliases[which])
-
-            }
-            .setNegativeButton("取消", null)
-            .show()
+    val adapter = object : ArrayAdapter<String>(
+        this,
+        android.R.layout.simple_list_item_1,
+        names
+    ) {
+        override fun getView(
+            position: Int,
+            convertView: android.view.View?,
+            parent: android.view.ViewGroup
+        ): android.view.View {
+            val item = super.getView(position, convertView, parent)
+            val textView = item as android.widget.TextView
+            textView.setTextColor(Color.BLACK)
+            textView.textSize = 18f
+            textView.setPadding(30, 24, 20, 24)
+            return item
+        }
     }
 
+    AlertDialog.Builder(this)
+        .setTitle("应用名称与图标")
+        .setMessage("请选择要使用的桌面应用名称：")
+        .setAdapter(adapter) { _, which ->
+            switchLauncher(aliases[which])
+        }
+        .setNegativeButton("取消", null)
+        .show()
+    }
     private fun addSystemInfoCard(parent: LinearLayout) {
 
     val panel = LinearLayout(this).apply {
