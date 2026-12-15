@@ -937,12 +937,17 @@ override fun onAnimationEnd(
         root.addView(
             text("功能展示", 21f, white, true)
         )
-
+// 01 更改应用图标和名字
+addCard(
+    root,
+    "01 应用伪装",
+    "自定义应用名称与桌面图标"
+)
         
           
     addRootStatusCard(root)
 
-// 02 系统信息
+// 03 系统信息
 addSystemInfoCard(root)
 
         val footer = text(
