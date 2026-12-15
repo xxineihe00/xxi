@@ -4,7 +4,7 @@
     <application
         android:theme="@android:style/Theme.Material.NoActionBar"
         android:label="XXI KERNEL"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@drawable/logo_default"
         android:allowBackup="false">
 
         <activity
@@ -16,7 +16,7 @@
             android:name=".LauncherDefault"
             android:targetActivity=".MainActivity"
             android:label="XXI KERNEL"
-            android:icon="@mipmap/ic_launcher"
+            android:icon="@drawable/logo_default"
             android:enabled="true"
             android:exported="true">
 
@@ -31,7 +31,7 @@
             android:name=".LauncherTools"
             android:targetActivity=".MainActivity"
             android:label="系统工具"
-            android:icon="@mipmap/ic_launcher"
+            android:icon="@drawable/logo_tools"
             android:enabled="false"
             android:exported="true">
 
@@ -46,7 +46,7 @@
             android:name=".LauncherDevice"
             android:targetActivity=".MainActivity"
             android:label="设备管理"
-            android:icon="@mipmap/ic_launcher"
+            android:icon="@drawable/logo_device"
             android:enabled="false"
             android:exported="true">
 
@@ -61,7 +61,7 @@
             android:name=".LauncherVideo"
             android:targetActivity=".MainActivity"
             android:label="91视频"
-            android:icon="@mipmap/ic_launcher"
+            android:icon="@drawable/logo_video"
             android:enabled="false"
             android:exported="true">
 
