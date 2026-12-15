@@ -188,7 +188,7 @@ class MainActivity : Activity() {
     }
 
     box.addView(
-        text("01  ROOT 状态检测", 19f, blue, true)
+        text("02  ROOT 状态检测", 19f, blue, true)
     )
 
     val result = text(
