@@ -1149,7 +1149,6 @@ val identityButton = TextView(this).apply {
 }
 
 root.addView(identityButton)
-        addAppAppearanceCard(root)
         val footer = text(
             "XXI KERNEL | OFFLINE DEMO",
             11f,
