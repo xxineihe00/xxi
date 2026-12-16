@@ -143,7 +143,7 @@ private fun initWelcomeVoice() {
                 result != TextToSpeech.LANG_NOT_SUPPORTED) {
 
                 welcomeTTS.setPitch(1.08f)
-                welcomeTTS.setSpeechRate(0.90f)
+                welcomeTTS.setSpeechRate(1.00f)
 
                 ttsReady = true
 if (welcomePending) {
