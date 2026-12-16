@@ -1,4 +1,6 @@
 package com.xxi.neihe
+import android.speech.tts.TextToSpeech
+import java.util.Locale
 import android.app.AlertDialog
 import android.content.ComponentName
 import android.content.pm.PackageManager
