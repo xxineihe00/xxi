@@ -1218,8 +1218,4 @@ scroll.animate()
     // 主页欢迎语音
 playWelcomeVoice()
     }
-
-    override fun onDestroy() {
-        super.onDestroy()
-    }
 }
