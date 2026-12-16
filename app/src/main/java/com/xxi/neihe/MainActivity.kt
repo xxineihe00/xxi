@@ -1202,6 +1202,8 @@ scroll.animate()
     .setDuration(280)
     .setInterpolator(DecelerateInterpolator())
     .start()
+    // 主页欢迎语音
+playWelcomeVoice()
     }
 
     override fun onDestroy() {
