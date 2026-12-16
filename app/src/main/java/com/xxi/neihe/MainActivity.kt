@@ -23,7 +23,9 @@ import android.widget.Toast
 import kotlin.random.Random
 
 class MainActivity : Activity() {
-
+    private lateinit var welcomeTTS: TextToSpeech   
+    private var ttsReady = false
+    private val welcomeText ="欢迎使用 XXI 公益内核，祝您使用愉快！"
     private val bg = Color.rgb(5, 12, 28)
     private val blue = Color.rgb(0, 180, 255)
     private val white = Color.WHITE
@@ -126,7 +128,34 @@ private fun changeAppAppearance(
         ).show()
     }
 }
+private fun initWelcomeVoice() {
 
+    welcomeTTS = TextToSpeech(this) { status ->
+
+        if (status == TextToSpeech.SUCCESS) {
+
+            val result = welcomeTTS.setLanguage(
+                Locale.SIMPLIFIED_CHINESE
+            )
+
+            if (result != TextToSpeech.LANG_MISSING_DATA &&
+                result != TextToSpeech.LANG_NOT_SUPPORTED) {
+
+                welcomeTTS.setPitch(1.08f)
+                welcomeTTS.setSpeechRate(0.90f)
+
+                ttsReady = true
+
+                welcomeTTS.speak(
+                    welcomeText,
+                    TextToSpeech.QUEUE_FLUSH,
+                    null,
+                    "XXI_WELCOME"
+                )
+            }
+        }
+    }
+}
     // =====================================
     // XXI KERNEL APP IDENTITY SWITCH
     // =====================================
