@@ -438,9 +438,17 @@ private fun initWelcomeVoice() {
         }.start()
     }
 
+    override fun onDestroy() {
+    if (::welcomeTTS.isInitialized) {
+        welcomeTTS.stop()
+        welcomeTTS.shutdown()
+    }
+
+    super.onDestroy()
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
+        initWelcomeVoice()
         window.statusBarColor = Color.BLACK
         window.navigationBarColor = Color.BLACK
 
