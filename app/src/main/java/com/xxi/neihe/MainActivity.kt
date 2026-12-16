@@ -461,6 +461,7 @@ private fun playWelcomeVoice() {
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        initWelcomeVoice()
         window.statusBarColor = Color.BLACK
         window.navigationBarColor = Color.BLACK
 
