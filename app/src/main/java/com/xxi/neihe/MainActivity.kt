@@ -146,7 +146,10 @@ private fun initWelcomeVoice() {
                 welcomeTTS.setSpeechRate(0.90f)
 
                 ttsReady = true
-
+if (welcomePending) {
+    welcomePending = false
+    playWelcomeVoice()
+}
             }
         }
     }
