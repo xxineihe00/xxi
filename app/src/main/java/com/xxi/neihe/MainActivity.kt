@@ -1183,20 +1183,7 @@ root.addView(identityCard, identityParams)
 
 // 03 系统信息
 addSystemInfoCard(root)
-val identityButton = TextView(this).apply {
-    text = "应用名称与图标切换"
-    textSize = 16f
-    gravity = Gravity.CENTER
-    setTextColor(Color.WHITE)
-    setPadding(dp(15), dp(15), dp(15), dp(15))
-    background = cardBackground()
 
-    setOnClickListener {
-        showIdentityDialog()
-    }
-}
-
-root.addView(identityButton)
         val footer = text(
             "XXI KERNEL | OFFLINE DEMO",
             11f,
