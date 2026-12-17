@@ -1194,9 +1194,82 @@ addSystemInfoCard(root)
         footer.setPadding(0, dp(25), 0, dp(12))
 
         root.addView(footer)
+// ==============================
+// XXI 底部导航栏
+// ==============================
 
+val bottomNav = LinearLayout(this).apply {
+    orientation = LinearLayout.HORIZONTAL
+    gravity = Gravity.CENTER
+    setBackgroundColor(Color.rgb(18, 22, 32))
+    elevation = dp(12).toFloat()
+}
+
+fun addNavItem(
+    label: String,
+    selected: Boolean,
+    action: () -> Unit
+) {
+    val item = TextView(this).apply {
+        text = label
+        textSize = 14f
+        gravity = Gravity.CENTER
+        setTextColor(
+            if (selected) Color.rgb(45, 145, 255)
+            else Color.LTGRAY
+        )
+        setPadding(dp(4), dp(12), dp(4), dp(12))
+        setOnClickListener { action() }
+    }
+
+    bottomNav.addView(
+        item,
+        LinearLayout.LayoutParams(0, dp(62), 1f)
+    )
+}
+
+addNavItem("⌂\n主页", true) {
+    scroll.smoothScrollTo(0, 0)
+}
+
+addNavItem("⚙\n驱动", false) {
+    Toast.makeText(this, "驱动页面", Toast.LENGTH_SHORT).show()
+}
+
+addNavItem("客服", false) {
+    Toast.makeText(this, "客服页面", Toast.LENGTH_SHORT).show()
+}
+
+addNavItem("☷\n设置", false) {
+    Toast.makeText(this, "设置页面", Toast.LENGTH_SHORT).show()
+}
+
+// 创建整体页面容器
+val page = LinearLayout(this).apply {
+    orientation = LinearLayout.VERTICAL
+    setBackgroundColor(bg)
+}
+
+// 原主页占据剩余空间
+page.addView(
+    scroll,
+    LinearLayout.LayoutParams(
+        -1,
+        0,
+        1f
+    )
+)
+
+// 底部导航固定显示
+page.addView(
+    bottomNav,
+    LinearLayout.LayoutParams(
+        -1,
+        dp(62)
+    )
+)
         scroll.alpha = 0f
-setContentView(scroll)
+setContentView(page)
 
 scroll.animate()
     .alpha(1f)
